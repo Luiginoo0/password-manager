@@ -1,16 +1,47 @@
-Il progetto realizza un Password Manager con interfaccia grafica in Java Swing,
-focalizzato sulla sicurezza delle credenziali tramite hashing e salting.
-L'applicazione non memorizza mai la password in chiaro, ma utilizza l'algoritmo SHA-256 per generare un'impronta digitale univoca di ogni credenziale.
+# Password Manager 🔐
 
-Il sistema di registrazione genera per ogni utente un sale (salt) casuale di 16 byte tramite la classe SecureRandom.
-Questo valore viene combinato con la password prima dell'hashing per neutralizzare attacchi basati su tabelle precomputate.
-I dati vengono salvati in un file locale denominato users.txt 
-nel formato username:salt:hash, dove il salt è codificato in Base64 e l'hash in formato esadecimale.
+A desktop login and registration system written in **Java Swing**, focused on storing user credentials safely with **salted SHA-256 hashing**.
 
-In fase di login, il programma recupera il salt associato all'username inserito, 
-ricalcola l'hash con la password fornita dall'utente e confronta il risultato con quello archiviato.
-Se i due valori corrispondono, l'accesso viene garantito e si apre una dashboard personalizzata.
+Passwords are never stored in plain text: each one is combined with a random salt and hashed before being saved.
 
-L'interfaccia utente adotta uno stile moderno con tema scuro e fornisce feedback visivi immediati per errori di compilazione,
-utenti duplicati o credenziali errate. La struttura del codice separa nettamente la logica crittografica dalla gestione dei componenti grafici,
-garantendo leggibilità e manutenibilità del software.
+## How it works
+
+**Registration**
+1. A random 16-byte salt is generated for each user with `SecureRandom`.
+2. The salt is combined with the password and hashed with SHA-256, so identical passwords produce different hashes and precomputed (rainbow table) attacks don't work.
+3. The record is saved to a local file, `users.txt`, as `username:salt:hash` (salt in Base64, hash in hex).
+
+**Login**
+1. The program looks up the salt stored for the given username.
+2. It hashes the entered password with that salt and compares the result with the stored hash.
+3. If they match, access is granted and a personal dashboard opens.
+
+## Features
+
+- Dark-themed Swing interface
+- Immediate visual feedback for empty fields, duplicate usernames and wrong credentials
+- Cryptographic logic kept separate from the GUI code
+
+## Run
+
+Requirements: Java 8 or newer.
+
+```bash
+cd "password manager"
+javac password.java
+java password
+```
+
+`users.txt` is created in the working directory on first registration.
+
+## Limitations and possible improvements
+
+This is a learning project. In a production system:
+
+- a slow, dedicated password-hashing function (**bcrypt**, **scrypt**, **Argon2** or PBKDF2 with many iterations) should replace a single SHA-256 round, to make brute-force attacks much more expensive;
+- credentials should be kept in a protected database rather than a plain text file;
+- hashes should be compared in constant time to avoid timing attacks.
+
+## Author
+
+Luigi Romano — Computer Engineering
